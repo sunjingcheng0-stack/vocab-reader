@@ -15,8 +15,16 @@ class WordRepositoryImpl implements WordRepository {
   }
 
   @override
+  Future<List<String>> getSentenceContexts(String wordId) async {
+    return _db.wordDao.getSentenceContexts(wordId);
+  }
+
+  @override
   Future<Word?> findWord(String text, ScopeType scopeType, String scopeId) async {
-    final row = await _db.wordDao.findWord(text, scopeType.name, scopeId);
+    // Search within the current scope first
+    var row = await _db.wordDao.findWord(text, scopeType.name, scopeId);
+    // Fallback: search across all scopes
+    row ??= await _db.wordDao.findWordAnyScope(text);
     if (row == null) return null;
     return _toWord(row);
   }
@@ -24,6 +32,18 @@ class WordRepositoryImpl implements WordRepository {
   @override
   Future<List<Word>> getWordsForArticle(String articleId) async {
     final rows = await _db.wordDao.getWordsForArticle(articleId);
+    return rows.map(_toWord).toList();
+  }
+
+  @override
+  Future<List<Word>> getWordsByScope(ScopeType scopeType, String scopeId) async {
+    final rows = await _db.wordDao.getWordsByScope(scopeType.name, scopeId);
+    return rows.map(_toWord).toList();
+  }
+
+  @override
+  Future<List<Word>> getAllWords() async {
+    final rows = await _db.wordDao.getAllWords();
     return rows.map(_toWord).toList();
   }
 
