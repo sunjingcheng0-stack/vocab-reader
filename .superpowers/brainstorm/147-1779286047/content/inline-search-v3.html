@@ -1,0 +1,80 @@
+<h2>浮动按钮 → 搜索 → 结果 → 点外收起</h2>
+<p class="subtitle">更纯粹的三态循环</p>
+
+<div class="cards">
+
+  <div class="card">
+    <div class="card-body">
+      <h3>① 浮动圆钮 · 阅读中</h3>
+      <div style="border:1px solid #eee;border-radius:12px;padding:16px;min-height:180px;position:relative;margin-top:8px">
+        <div style="font-size:13px;line-height:1.8;color:#666">
+          <p>By being <span style="color:#4A90D9;font-weight:600">resilient</span>, communities can better withstand and recover from <span style="color:#4A90D9;font-weight:600">adversity</span>.</p>
+          <p style="margin-top:8px">The concept of resilience has gained significant attention in recent years across various fields.</p>
+        </div>
+        <!-- Floating button -->
+        <div style="position:absolute;bottom:4px;right:4px;width:40px;height:40px;background:rgba(74,144,217,0.85);border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(74,144,217,0.25)">
+          <span style="font-size:18px;color:white">🔍</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#999;margin-top:6px">右下角浮动 · 半透明 · 低视觉权重</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3>② 展开搜索 · 输入查词</h3>
+      <div style="border:1px solid #eee;border-radius:12px;padding:16px;min-height:180px;position:relative;margin-top:8px">
+        <div style="font-size:13px;line-height:1.8;color:#666">
+          <p>By being resilient, communities can better withstand...</p>
+        </div>
+        <!-- Search bar -->
+        <div style="position:absolute;bottom:8px;left:8px;right:8px;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 2px 16px rgba(0,0,0,0.1);border:1px solid #4A90D9;display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;color:#4A90D9">🔍</span>
+          <span style="font-size:14px;color:#999;flex:1">输入英语单词...</span>
+          <span style="font-size:11px;color:#999;background:#f0f0f0;padding:2px 6px;border-radius:4px">↵</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#999;margin-top:6px">回车搜索 · 支持连续查词</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-body">
+      <h3>③ 内联结果 · 一键加入</h3>
+      <div style="border:1px solid #eee;border-radius:12px;padding:16px;min-height:320px;position:relative;margin-top:8px">
+        <!-- Result card -->
+        <div style="position:absolute;bottom:64px;left:8px;right:8px;background:#fff;border-radius:14px;padding:14px;box-shadow:0 4px 24px rgba(0,0,0,0.12);border:0.5px solid #eee">
+          <div style="display:flex;justify-content:space-between;align-items:start">
+            <div>
+              <span style="font-size:17px;font-weight:700">resilient</span>
+              <span style="font-size:12px;color:#999;margin-left:6px">/rɪˈzɪliənt/</span>
+            </div>
+            <div style="background:#E8F5E9;padding:1px 8px;border-radius:6px">
+              <span style="font-size:11px;color:#2E7D32">adj.</span>
+            </div>
+          </div>
+          <div style="margin-top:8px;font-size:14px;color:#333">有弹性 · 能复原的 · 适应力强的</div>
+          <div style="margin-top:8px;padding:8px;background:#f9f9f9;border-radius:8px">
+            <div style="font-size:11px;color:#999">词根拆解</div>
+            <div style="font-size:12px;margin-top:2px">re- (再次) + silire (跳) → 弹回</div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <div style="flex:1;text-align:center;padding:7px;background:#4A90D9;color:#fff;border-radius:8px;font-size:13px;font-weight:600">+ 加入单词本</div>
+            <div style="padding:7px 14px;border:1px solid #ddd;border-radius:8px;font-size:13px;color:#666">关闭</div>
+          </div>
+        </div>
+        <!-- Search bar -->
+        <div style="position:absolute;bottom:8px;left:8px;right:8px;background:#fff;border-radius:14px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.08);border:0.5px solid #eee;display:flex;align-items:center;gap:8px">
+          <span style="font-size:15px;color:#4A90D9">🔍</span>
+          <span style="font-size:14px;color:#333">resilient</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:#999;margin-top:6px">点结果外任意位置 → 全部收起为浮动圆钮</div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:16px;padding:12px;background:#FFF8E1;border-radius:8px;font-size:13px">
+  <strong>状态流转：</strong><br>
+  浮动圆钮 → 点击 → 搜索条 → 回车 → 结果卡片 + 搜索条 → 点击外部 → 浮动圆钮
+</div>

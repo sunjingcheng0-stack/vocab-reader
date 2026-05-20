@@ -11,12 +11,16 @@ abstract class ArticleRepository {
 abstract class WordRepository {
   Future<Word?> getWordById(String id);
   Future<Word?> findWord(String text, ScopeType scopeType, String scopeId);
+  Future<List<String>> getSentenceContexts(String wordId);
   Future<List<Word>> getWordsForArticle(String articleId);
+  Future<List<Word>> getWordsByScope(ScopeType scopeType, String scopeId);
+  Future<List<Word>> getAllWords();
 }
 
 abstract class ReviewRepository {
   Future<List<UserWord>> getDueReviews(ScopeType scopeType, String scopeId);
   Future<int> getDueCount(ScopeType scopeType, String scopeId);
+  Future<int> getLearnedWordCount(ScopeType scopeType, String scopeId);
   Future<void> markWordLearned({
     required String wordId,
     required ScopeType scopeType,
@@ -31,6 +35,9 @@ abstract class ReviewRepository {
   });
   Future<List<UserWord>> getUserWordsForScope(
     ScopeType scopeType, String scopeId, {WordStatus? status});
+  Future<List<UserWord>> getAllUserWords();
+  /// Import all words from CET4/CET6/KAOYAN scopes as user words (idempotent).
+  Future<void> batchImportStageWords();
 }
 
 abstract class UserRepository {

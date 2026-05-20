@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import '../../domain/entities.dart';
 import '../../domain/repositories.dart';
 import '../../core/database/app_database.dart';

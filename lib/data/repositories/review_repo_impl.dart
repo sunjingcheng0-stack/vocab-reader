@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import '../../domain/entities.dart';
 import '../../domain/repositories.dart';
 import '../../core/database/app_database.dart';
@@ -16,6 +17,17 @@ class ReviewRepositoryImpl implements ReviewRepository {
   @override
   Future<int> getDueCount(ScopeType scopeType, String scopeId) =>
       _db.userDao.getDueCount(scopeType.name, scopeId);
+
+  @override
+  Future<int> getLearnedWordCount(ScopeType scopeType, String scopeId) async {
+    final learning = await _db.userDao
+        .getWordCountByStatus(scopeType.name, scopeId, 'learning');
+    final known = await _db.userDao
+        .getWordCountByStatus(scopeType.name, scopeId, 'known');
+    final mastered = await _db.userDao
+        .getWordCountByStatus(scopeType.name, scopeId, 'mastered');
+    return learning + known + mastered;
+  }
 
   @override
   Future<void> markWordLearned({
@@ -73,7 +85,7 @@ class ReviewRepositoryImpl implements ReviewRepository {
 
     final newStatus = remembered && reviewCount >= 3 ? 'mastered' : 'learning';
 
-    await (_db.userDao.userWordTable.update()
+    await (_db.update(_db.userWordTable)
           ..where((t) =>
               t.wordId.equals(wordId) &
               t.scopeType.equals(scopeType.name) &
@@ -98,6 +110,32 @@ class ReviewRepositoryImpl implements ReviewRepository {
       result = result.where((w) => w.status == status).toList();
     }
     return result;
+  }
+
+  @override
+  Future<List<UserWord>> getAllUserWords() async {
+    final rows = await _db.userDao.getAllUserWords();
+    return rows.map(_toUserWord).toList();
+  }
+
+  @override
+  Future<void> batchImportStageWords() async {
+    final words = await _db.wordDao.getAllWords();
+    await _db.batch((batch) {
+      for (final w in words) {
+        batch.insert(_db.userWordTable, UserWordTableCompanion(
+          wordId: Value(w.id),
+          scopeType: Value(w.scopeType),
+          scopeId: Value(w.scopeId),
+          status: const Value('new_'),
+          nextReviewAt: Value(DateTime.now().add(const Duration(days: 1))),
+          reviewCount: const Value(0),
+          easeFactor: const Value(2.5),
+          interval: const Value(1),
+          createdAt: Value(DateTime.now()),
+        ), mode: InsertMode.insertOrIgnore);
+      }
+    });
   }
 
   UserWord _toUserWord(UserWordTableData row) => UserWord(

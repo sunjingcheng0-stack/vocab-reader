@@ -1,0 +1,98 @@
+<h2>浮动按钮 → 搜索条 → 内联结果</h2>
+<p class="subtitle">三步交互，最小化阅读干扰</p>
+
+<div class="cards">
+
+  <!-- State 1: Floating button -->
+  <div class="card" data-choice="state1">
+    <div class="card-body">
+      <h3>1 浮动小圆钮</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:16px;min-height:200px;position:relative">
+          <div style="font-size:13px;line-height:1.8;color:#666;max-width:80%">
+            <p>文章内容区域...</p>
+            <p>展示阅读时的正常界面，几乎不被任何 UI 元素遮挡。</p>
+          </div>
+          <!-- Floating circle -->
+          <div style="position:absolute;bottom:16px;right:16px;width:44px;height:44px;background:#4A90D9;border-radius:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(74,144,217,0.3);cursor:pointer">
+            <span style="font-size:20px;color:white;font-weight:300">🔍</span>
+          </div>
+          <div style="position:absolute;bottom:16px;right:68px;font-size:11px;color:#999;white-space:nowrap">浮动按钮 · 不遮挡文章</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- State 2: Expanded search -->
+  <div class="card" data-choice="state2">
+    <div class="card-body">
+      <h3>2 点击展开搜索条</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:16px;min-height:200px;position:relative">
+          <div style="font-size:13px;line-height:1.8;color:#666;max-width:80%">
+            <p>文章内容区域...</p>
+          </div>
+          <!-- Expanded search bar at bottom -->
+          <div style="position:absolute;bottom:12px;left:12px;right:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 16px rgba(0,0,0,0.1);border:1px solid #4A90D9;display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🔍</span>
+            <span style="font-size:14px;color:#999;flex:1">输入英语单词...</span>
+            <span style="font-size:11px;color:#999;background:#f5f5f5;padding:2px 6px;border-radius:4px">⏎ 搜索</span>
+          </div>
+          <!-- Animated arrow showing button → bar -->
+          <div style="position:absolute;bottom:60px;right:20px;font-size:20px;color:#4A90D9">↘</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- State 3: Result -->
+  <div class="card" data-choice="state3">
+    <div class="card-body">
+      <h3>3 结果内联展示</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:16px;min-height:340px;position:relative">
+          <!-- Result card -->
+          <div style="position:absolute;bottom:76px;left:12px;right:12px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 24px rgba(0,0,0,0.12);border:0.5px solid #eee">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <span style="font-size:18px;font-weight:700">resilient</span>
+                <span style="font-size:12px;color:#999;margin-left:8px">/rɪˈzɪliənt/</span>
+              </div>
+              <div style="background:#E8F5E9;padding:1px 8px;border-radius:6px">
+                <span style="font-size:11px;color:#2E7D32">adj.</span>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:14px;color:#333">
+              有弹性<br>能复原的<br>适应力强的
+            </div>
+            <div style="margin-top:10px;padding:10px;background:#f9f9f9;border-radius:8px">
+              <span style="font-size:11px;color:#999">词根拆解</span>
+              <div style="font-size:13px;margin-top:2px">re- (再次) + silire (跳) → 弹回</div>
+            </div>
+            <!-- Buttons -->
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <div style="flex:1;text-align:center;padding:8px;background:#4A90D9;color:#fff;border-radius:10px;font-size:13px;font-weight:600">+ 加入单词本</div>
+              <div style="padding:8px 16px;border:1px solid #ddd;border-radius:10px;font-size:13px;color:#666">关闭</div>
+            </div>
+          </div>
+          <!-- Search bar -->
+          <div style="position:absolute;bottom:12px;left:12px;right:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 2px 8px rgba(0,0,0,0.08);border:0.5px solid #ddd;display:flex;align-items:center;gap:8px">
+            <span style="font-size:16px">🔍</span>
+            <span style="font-size:14px;color:#333">resilient</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;padding:12px;background:#E3F2FD;border-radius:8px">
+  <p style="font-size:13px">
+    <strong>交互细节：</strong><br>
+    · 浮动圆钮始终在右下角，半透明，低视觉权重<br>
+    · 点击后展开为底部搜索条，圆钮消失<br>
+    · 回车查词 → 结果卡片从搜索条上方滑入<br>
+    · 点击"关闭"或结果外区域 → 结果收起，搜索条保留<br>
+    · 搜索条为空时按返回 → 收起为浮动圆钮
+  </p>
+</div>

@@ -1,0 +1,99 @@
+<h2>底部搜索 + 内联查词 — 交互流程</h2>
+<p class="subtitle">三个状态：搜索条收起 → 输入查词 → 显示结果</p>
+
+<div class="cards">
+  <!-- State 1: Collapsed -->
+  <div class="card" data-choice="state1">
+    <div class="card-body">
+      <h3>状态 1：搜索条收起</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:12px;min-height:200px;position:relative">
+          <div style="font-size:13px;line-height:1.8;color:#666">
+            <p>文章内容区域...</p>
+            <p>这是<span style="color:#4A90D9;font-weight:600">高亮单词</span>的示例内容区域，展示阅读时的正常界面。</p>
+          </div>
+          <!-- Bottom search bar - collapsed -->
+          <div style="position:absolute;bottom:8px;left:12px;right:12px;display:flex;align-items:center;background:#f0f0f0;border-radius:20px;padding:8px 16px;gap:8px;border:0.5px solid #ddd">
+            <span style="font-size:16px">🔍</span>
+            <span style="font-size:13px;color:#999">查单词...</span>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:8px;font-size:12px;color:#666">阅读页面底部固定搜索条，轻量不打扰</p>
+    </div>
+  </div>
+
+  <!-- State 2: Typing -->
+  <div class="card" data-choice="state2">
+    <div class="card-body">
+      <h3>状态 2：输入查词</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:12px;min-height:200px;position:relative">
+          <div style="font-size:13px;line-height:1.8;color:#666">
+            <p>文章内容区域...</p>
+          </div>
+          <!-- Expanded search bar -->
+          <div style="position:absolute;bottom:8px;left:12px;right:12px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 12px rgba(0,0,0,0.1);border:1px solid #4A90D9">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:16px">🔍</span>
+              <input type="text" placeholder="输入英语单词" style="flex:1;border:none;outline:none;font-size:15px;background:transparent" disabled>
+              <span style="font-size:12px;color:#999;background:#f5f5f5;padding:2px 8px;border-radius:4px">回车搜索</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:8px;font-size:12px;color:#666">点击展开输入框，回车执行搜索</p>
+    </div>
+  </div>
+
+  <!-- State 3: Result shown -->
+  <div class="card" data-choice="state3">
+    <div class="card-body">
+      <h3>状态 3：展示结果</h3>
+      <div class="mockup" style="margin-top:8px">
+        <div class="mockup-body" style="padding:12px;min-height:320px;position:relative">
+          <!-- Result card floating above search bar -->
+          <div style="position:absolute;bottom:80px;left:12px;right:12px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 4px 20px rgba(0,0,0,0.12);border:0.5px solid #eee">
+            <div style="display:flex;justify-content:space-between;align-items:start">
+              <div>
+                <span style="font-size:20px;font-weight:700">resilient</span>
+                <span style="font-size:13px;color:#999;margin-left:8px">/rɪˈzɪliənt/</span>
+              </div>
+              <div style="background:#E8F5E9;padding:2px 8px;border-radius:6px">
+                <span style="font-size:11px;color:#2E7D32">adj.</span>
+              </div>
+            </div>
+            <div style="margin-top:8px;font-size:14px;color:#333">
+              有弹性&#xFF1B;能复原的&#xFF1B;适应力强的
+            </div>
+            <div style="margin-top:8px;padding:8px;background:#f9f9f9;border-radius:8px">
+              <span style="font-size:12px;color:#999">词根拆解</span>
+              <div style="font-size:13px;margin-top:2px">re-&#xFF08;再次&#xFF09; + silire &#xFF08;跳&#xFF09; → 弹回</div>
+            </div>
+            <!-- Add to wordbook button -->
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <div style="flex:1;text-align:center;padding:8px;background:#4A90D9;color:#fff;border-radius:10px;font-size:14px;font-weight:600">+ 加入单词本</div>
+              <div style="padding:8px 12px;border:1px solid #ddd;border-radius:10px;font-size:14px;color:#666">关闭</div>
+            </div>
+          </div>
+          <!-- Search bar still visible -->
+          <div style="position:absolute;bottom:8px;left:12px;right:12px;background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,0.08);border:0.5px solid #ddd">
+            <div style="display:flex;align-items:center;gap:8px">
+              <span style="font-size:16px">🔍</span>
+              <span style="font-size:14px;color:#333">resilient</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="margin-top:8px;font-size:12px;color:#666">结果卡片浮在搜索条上方，显示释义、音标、词根、加入按钮</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:16px;padding:12px;background:#FFF8E1;border-radius:8px">
+  <p style="font-size:13px">
+    <strong>关键交互：</strong>点击结果以外区域 → 关闭结果卡片（搜索条保留）<br>
+    点击"加入单词本" → 按钮变为"已加入"（绿色对勾）<br>
+    搜索条支持连续查词，输入新词替换上次结果
+  </p>
+</div>

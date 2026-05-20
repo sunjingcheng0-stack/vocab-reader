@@ -943,7 +943,7 @@ class $UserExtensionModuleTableTable extends UserExtensionModuleTable
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => const {};
+  Set<GeneratedColumn> get $primaryKey => {moduleId};
   @override
   UserExtensionModuleTableData map(
     Map<String, dynamic> data, {
@@ -2330,7 +2330,7 @@ class $ArticleWordTableTable extends ArticleWordTable
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => const {};
+  Set<GeneratedColumn> get $primaryKey => {articleId, wordId};
   @override
   ArticleWordTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
@@ -2801,7 +2801,7 @@ class $UserWordTableTable extends UserWordTable
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => const {};
+  Set<GeneratedColumn> get $primaryKey => {wordId, scopeType, scopeId};
   @override
   UserWordTableData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
