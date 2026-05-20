@@ -59,9 +59,16 @@ class WordDao extends DatabaseAccessor<AppDatabase> with _$WordDaoMixin {
       String text, String scopeType, String scopeId) {
     return (select(wordTable)
           ..where((t) =>
-              t.word.equals(text) &
+              t.word.lower().equals(text.toLowerCase()) &
               t.scopeType.equals(scopeType) &
               t.scopeId.equals(scopeId)))
+        .getSingleOrNull();
+  }
+
+  Future<WordTableData?> findWordAnyScope(String text) {
+    return (select(wordTable)
+          ..where((t) => t.word.lower().equals(text.toLowerCase()))
+          ..limit(1))
         .getSingleOrNull();
   }
 
@@ -82,6 +89,18 @@ class WordDao extends DatabaseAccessor<AppDatabase> with _$WordDaoMixin {
               t.scopeType.equals(scopeType) & t.scopeId.equals(scopeId)))
         .get();
   }
+
+  Future<List<WordTableData>> getAllWords() {
+    return select(wordTable).get();
+  }
+
+  Future<List<String>> getSentenceContexts(String wordId) async {
+    final rows = (select(articleWordTable)
+          ..where((t) => t.wordId.equals(wordId))
+          ..orderBy([(t) => OrderingTerm(expression: t.orderInArticle)]))
+        .get();
+    return (await rows).map((r) => r.sentenceContext).toList();
+  }
 }
 
 @DriftAccessor(tables: [
@@ -99,8 +118,8 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
           ..where((t) =>
               t.scopeType.equals(scopeType) &
               t.scopeId.equals(scopeId) &
-              t.nextReviewAt.isSmallerThanOrEq(Value(now)) &
-              t.status.notEquals('mastered'))
+              t.nextReviewAt.isSmallerOrEqual(Variable(now)) &
+              t.status.equals('mastered').not())
           ..orderBy([(t) => OrderingTerm(expression: t.nextReviewAt)]))
         .get();
   }
@@ -135,6 +154,12 @@ class UserDao extends DatabaseAccessor<AppDatabase> with _$UserDaoMixin {
     return (select(userWordTable)
           ..where((t) =>
               t.scopeType.equals(scopeType) & t.scopeId.equals(scopeId))
+          ..orderBy([(t) => OrderingTerm(expression: t.nextReviewAt)]))
+        .get();
+  }
+
+  Future<List<UserWordTableData>> getAllUserWords() {
+    return (select(userWordTable)
           ..orderBy([(t) => OrderingTerm(expression: t.nextReviewAt)]))
         .get();
   }
