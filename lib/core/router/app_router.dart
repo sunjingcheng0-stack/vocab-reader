@@ -8,6 +8,7 @@ import '../../presentation/screens/review_screen.dart';
 import '../../presentation/screens/wordbook_screen.dart';
 import '../../presentation/screens/settings_screen.dart';
 import '../../presentation/screens/module_home_screen.dart';
+import '../../presentation/screens/module_list_screen.dart';
 import '../../presentation/widgets/liquid_glass_nav_bar.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -79,6 +80,7 @@ class ScaffoldWithNavBar extends StatelessWidget {
             LiquidGlassNavItem(icon: Icons.home_outlined, label: '首页'),
             LiquidGlassNavItem(icon: Icons.replay_outlined, label: '复习'),
             LiquidGlassNavItem(icon: Icons.book_outlined, label: '单词本'),
+            LiquidGlassNavItem(icon: Icons.extension_outlined, label: '模块'),
             LiquidGlassNavItem(icon: Icons.settings_outlined, label: '设置'),
           ],
         ),
@@ -119,6 +121,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             routes: [
               _slideRoute(
                   '/wordbook', (context, state) => const WordbookScreen()),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              _slideRoute(
+                  '/module', (context, state) => const ModuleListScreen()),
             ],
           ),
           StatefulShellBranch(

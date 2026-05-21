@@ -130,65 +130,65 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 minHeight: 4,
               ),
             ),
-            const Spacer(),
-            GlassContainer(
-              width: double.infinity,
-              blur: 16,
-              padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-              child: Column(children: [
-                // 显示单词本身而非 wordId
-                Text(word?.word ?? userWord.wordId,
-                    style: theme.textTheme.headlineLarge
-                        ?.copyWith(fontWeight: FontWeight.bold)),
-                if (word != null) ...[
-                  const SizedBox(height: 8),
-                  Text('/${word.phonetic}/',
-                      style: TextStyle(
-                          color: Colors.grey[500], fontSize: 15)),
-                ],
-                if (_showAnswer) ...[
-                  const SizedBox(height: 24),
-                  const Divider(),
-                  const SizedBox(height: 16),
-                  // 词性和释义
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(word?.pos ?? '',
-                        style: TextStyle(
-                            fontSize: 13,
-                            color: theme.colorScheme.onPrimaryContainer)),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(word?.definition ?? '暂无释义',
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(color: theme.colorScheme.primary)),
-                  const SizedBox(height: 16),
-                  // 词根拆解
-                  if (word?.etymology != null) ...[
-                    Text('词根拆解',
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: Colors.grey[500])),
-                    const SizedBox(height: 4),
-                    Text(word!.etymology!,
-                        style: const TextStyle(fontSize: 14)),
-                    const SizedBox(height: 12),
-                  ],
-                  // 常用搭配
-                  if (word?.collocation != null) ...[
-                    Text('常用搭配',
-                        style: theme.textTheme.labelLarge
-                            ?.copyWith(color: Colors.grey[500])),
-                    const SizedBox(height: 4),
-                    Text(word!.collocation!,
-                        style: const TextStyle(fontSize: 14)),
-                  ],
-                ],
-              ]),
+            const SizedBox(height: 16),
+            Expanded(
+              child: SingleChildScrollView(
+                child: GlassContainer(
+                  width: double.infinity,
+                  blur: 16,
+                  padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+                  child: Column(children: [
+                    Text(word?.word ?? userWord.wordId,
+                        style: theme.textTheme.headlineLarge
+                            ?.copyWith(fontWeight: FontWeight.bold)),
+                    if (word != null) ...[
+                      const SizedBox(height: 8),
+                      Text('/${word.phonetic}/',
+                          style: TextStyle(
+                              color: Colors.grey[500], fontSize: 15)),
+                    ],
+                    if (_showAnswer) ...[
+                      const SizedBox(height: 24),
+                      const Divider(),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(word?.pos ?? '',
+                            style: TextStyle(
+                                fontSize: 13,
+                                color: theme.colorScheme.onPrimaryContainer)),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(word?.definition ?? '暂无释义',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(color: theme.colorScheme.primary)),
+                      const SizedBox(height: 16),
+                      if (word?.etymology != null) ...[
+                        Text('词根拆解',
+                            style: theme.textTheme.labelLarge
+                                ?.copyWith(color: Colors.grey[500])),
+                        const SizedBox(height: 4),
+                        Text(word!.etymology!,
+                            style: const TextStyle(fontSize: 14)),
+                        const SizedBox(height: 12),
+                      ],
+                      if (word?.collocation != null) ...[
+                        Text('常用搭配',
+                            style: theme.textTheme.labelLarge
+                                ?.copyWith(color: Colors.grey[500])),
+                        const SizedBox(height: 4),
+                        Text(word!.collocation!,
+                            style: const TextStyle(fontSize: 14)),
+                      ],
+                    ],
+                  ]),
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             if (!_showAnswer)
@@ -201,7 +201,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                         fontWeight: FontWeight.w600)),
               ),
             if (_showAnswer) ...[
-              const Spacer(),
+              const SizedBox(height: 16),
               Row(children: [
                 Expanded(
                   child: GlassButton(
@@ -246,7 +246,6 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                 ),
               ]),
             ],
-            const Spacer(),
           ],
         ),
       ),

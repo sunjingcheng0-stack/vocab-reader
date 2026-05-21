@@ -13,11 +13,6 @@ final homeArticlesProvider =
       .getArticlesForScope(ScopeType.stage, scopeId);
 });
 
-final enabledModulesProvider =
-    FutureProvider.autoDispose<List<ExtensionModule>>((ref) {
-  return ref.watch(moduleRepositoryProvider).getEnabledModules();
-});
-
 final dueCountProvider =
     FutureProvider.autoDispose.family<int, String>((ref, scopeId) {
   return ref
@@ -40,28 +35,16 @@ final learnedWordsProvider =
       .getLearnedWordCount(ScopeType.stage, scopeId);
 });
 
-class HomeScreen extends ConsumerStatefulWidget {
+class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends ConsumerState<HomeScreen> {
-  bool _importTriggered = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final profileAsync = ref.watch(userProfileProvider);
     return profileAsync.when(
       data: (profile) {
         if (profile == null) {
           return const HomeScreenSkeleton();
-        }
-        // One-time migration: import all CET4/CET6/KAOYAN words for existing users
-        if (!_importTriggered) {
-          _importTriggered = true;
-          ref.read(reviewRepositoryProvider).batchImportStageWords();
         }
         return Scaffold(
           appBar: GlassAppBar(
@@ -76,7 +59,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 icon: const Icon(Icons.settings),
                 onPressed: () {
                   context.go('/settings');
-                  ref.invalidate(enabledModulesProvider);
                   ref.invalidate(userProfileProvider);
                 },
               ),
@@ -94,14 +76,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ?.copyWith(color: Colors.grey[500])),
               const SizedBox(height: 8),
               _ArticleListSection(scopeId: profile.currentStage),
-              const SizedBox(height: 24),
-              Text('扩展模块',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleSmall
-                      ?.copyWith(color: Colors.grey[500])),
-              const SizedBox(height: 8),
-              _ModuleListSection(),
             ],
           ),
         );
@@ -193,10 +167,10 @@ class _StatsSection extends ConsumerWidget {
                               fontSize: 13, color: Colors.grey[500])),
                     ],
                   ),
-                  error: (_, __) => const SizedBox(),
+                  error: (e, __) => Text(e.toString(), style: TextStyle(color: Colors.red, fontSize: 10)),
                   loading: () => const SizedBox(),
                 ),
-                error: (_, __) => const SizedBox(),
+                error: (e, __) => Text(e.toString(), style: TextStyle(color: Colors.red, fontSize: 10)),
                 loading: () => const SizedBox(),
               ),
             ),
@@ -213,10 +187,10 @@ class _StatsSection extends ConsumerWidget {
                   backgroundColor: Colors.grey[200],
                 ),
               ),
-              error: (_, __) => const SizedBox(),
+              error: (e, __) => Text(e.toString(), style: TextStyle(color: Colors.red, fontSize: 10)),
               loading: () => const SizedBox(),
             ),
-            error: (_, __) => const SizedBox(),
+            error: (e, __) => Text(e.toString(), style: TextStyle(color: Colors.red, fontSize: 10)),
             loading: () => const SizedBox(),
           ),
           const SizedBox(height: 12),
@@ -249,7 +223,7 @@ class _StatsSection extends ConsumerWidget {
                   const Icon(Icons.chevron_right, color: Colors.grey),
               ]),
             ),
-            error: (_, __) => const SizedBox(),
+            error: (e, __) => Text(e.toString(), style: TextStyle(color: Colors.red, fontSize: 10)),
             loading: () => const SizedBox(),
           ),
         ],
@@ -277,8 +251,8 @@ class _ArticleListSection extends ConsumerWidget {
                 ))
             .toList(),
       ),
-      error: (_, __) =>
-          Text('加载失败', style: TextStyle(color: Colors.red)),
+      error: (e, __) =>
+          Text('文章加载失败: $e', style: TextStyle(color: Colors.red, fontSize: 12)),
       loading: () => Column(
         children: List.generate(3, (i) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -336,6 +310,7 @@ class _ArticleProgressCard extends ConsumerWidget {
             .getArticlesForScope(ScopeType.stage, scopeId),
       ]),
       builder: (context, snapshot) {
+        if (snapshot.hasError) return Text('卡片错误: ${snapshot.error}', style: TextStyle(color: Colors.red, fontSize: 10));
         if (!snapshot.hasData) return const SizedBox();
         final learned = snapshot.data![0] as int;
         final words = snapshot.data![1] as List<Word>;
@@ -386,91 +361,6 @@ class _ArticleProgressCard extends ConsumerWidget {
               ),
             ],
           ),
-        );
-      },
-    );
-  }
-}
-
-class _ModuleListSection extends ConsumerWidget {
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final modules = ref.watch(enabledModulesProvider);
-    return modules.when(
-      data: (list) => list.isEmpty
-          ? GlassContainer(
-              width: double.infinity,
-              onTap: () {
-                context.go('/settings');
-                ref.invalidate(enabledModulesProvider);
-              },
-              padding: const EdgeInsets.all(16),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.add, color: Colors.grey),
-                  SizedBox(width: 8),
-                  Text('添加更多模块',
-                      style: TextStyle(color: Colors.grey)),
-                ],
-              ),
-            )
-          : Column(
-              children: list
-                  .map((m) => Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: _ModuleProgressCard(module: m),
-                      ))
-                  .toList(),
-            ),
-      error: (_, __) => const SizedBox(),
-      loading: () => const SizedBox(),
-    );
-  }
-}
-
-class _ModuleProgressCard extends ConsumerWidget {
-  final ExtensionModule module;
-  const _ModuleProgressCard({required this.module});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return FutureBuilder(
-      future:
-          ref.read(moduleRepositoryProvider).getLearnedWordCount(module.id),
-      builder: (context, snapshot) {
-        final learned = snapshot.data ?? 0;
-        return GlassContainer(
-          width: double.infinity,
-          onTap: () => context.push('/module/${module.id}'),
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-            Text(module.icon,
-                style: const TextStyle(fontSize: 32)),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(module.name,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
-                          ?.copyWith(
-                              fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
-                  Text(
-                      '${module.wordCount} 词 · ${module.articleCount} 篇文章',
-                      style: TextStyle(
-                          color: Colors.grey[600], fontSize: 13)),
-                ],
-              ),
-            ),
-            if (learned > 0)
-              Text('已学 $learned',
-                  style: TextStyle(
-                      color: Colors.grey[500], fontSize: 12)),
-          ]),
         );
       },
     );

@@ -9,13 +9,21 @@ import 'daos.dart';
 
 part 'app_database.g.dart';
 
-/// Checks whether the existing DB looks like a real (pre-populated) database
-/// vs. an empty Drift-created one (just schema, no word data).
-Future<bool> _isEmptyDb(File file) async {
-  // An empty Drift-only DB is ~8KB; our pre-populated DB is ~240KB+
+/// Bump this when the bundled DB is updated to force re-copy on next launch.
+const _dbVersion = 4;
+
+/// Checks whether the existing DB is outdated or too small (schema-only).
+Future<bool> _shouldReplaceDb(File file, File marker) async {
+  if (!await marker.exists()) return true;
   try {
+    // Check version marker
+    final markerContent = await marker.readAsString();
+    final version = int.tryParse(markerContent.trim());
+    if (version == null || version < _dbVersion) return true;
+    // Check file size (empty Drift-only DB is ~8KB; our real DB is ~6MB)
     final size = await file.length();
-    return size < 50000;
+    if (size < 1024 * 1024) return true; // < 1MB → too small
+    return false;
   } catch (_) {
     return true;
   }
@@ -25,21 +33,17 @@ LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final dir = await getApplicationDocumentsDirectory();
     final file = File(p.join(dir.path, 'vocab_reader.db'));
-    final marker = File('${file.path}.initialized');
+    final marker = File('${file.path}.marker');
 
-    final needsCopy = !await marker.exists() || await _isEmptyDb(file);
-
-    if (needsCopy) {
-      if (await file.exists()) {
-        for (final ext in ['-wal', '-shm', '-journal']) {
-          final f = File('${file.path}$ext');
-          if (await f.exists()) await f.delete();
-        }
+    if (await _shouldReplaceDb(file, marker)) {
+      for (final ext in ['', '-wal', '-shm', '-journal']) {
+        final f = File('${file.path}$ext');
+        if (await f.exists()) await f.delete();
       }
       final assetData =
           await rootBundle.load('assets/database/vocab_reader.db');
       await file.writeAsBytes(assetData.buffer.asUint8List());
-      await marker.writeAsString('1');
+      await marker.writeAsString('$_dbVersion');
     }
 
     return NativeDatabase(file);

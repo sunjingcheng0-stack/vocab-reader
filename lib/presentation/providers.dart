@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../core/database/app_database.dart';
@@ -40,7 +39,10 @@ final databaseProvider = Provider<AppDatabase>((ref) => AppDatabase());
 
 final userProfileProvider =
     FutureProvider.autoDispose<UserProfile?>((ref) {
-  return ref.watch(userRepositoryProvider).getUserProfile();
+  return ref.watch(userRepositoryProvider).getUserProfile().catchError((e) {
+    print('ERROR userProfileProvider: $e');
+    throw e;
+  });
 });
 
 final articleRepositoryProvider = Provider<ArticleRepository>(
@@ -57,3 +59,28 @@ final userRepositoryProvider = Provider<UserRepository>(
 
 final moduleRepositoryProvider = Provider<ModuleRepository>(
     (ref) => ModuleRepositoryImpl(ref.watch(databaseProvider)));
+
+final allModulesProvider =
+    FutureProvider.autoDispose<List<ExtensionModule>>((ref) {
+  return ref.watch(moduleRepositoryProvider).getAllModules();
+});
+
+final moduleEnabledProvider =
+    FutureProvider.autoDispose.family<bool, String>((ref, moduleId) {
+  return ref.watch(moduleRepositoryProvider).isModuleEnabled(moduleId);
+});
+
+final moduleLearnedCountProvider =
+    FutureProvider.autoDispose.family<int, String>((ref, moduleId) {
+  return ref.watch(moduleRepositoryProvider).getLearnedWordCount(moduleId);
+});
+
+final moduleDueCountProvider =
+    FutureProvider.autoDispose.family<int, String>((ref, moduleId) {
+  return ref.watch(reviewRepositoryProvider).getDueCount(ScopeType.module, moduleId);
+});
+
+final moduleArticlesProvider =
+    FutureProvider.autoDispose.family<List<Article>, String>((ref, moduleId) {
+  return ref.watch(articleRepositoryProvider).getArticlesForScope(ScopeType.module, moduleId);
+});

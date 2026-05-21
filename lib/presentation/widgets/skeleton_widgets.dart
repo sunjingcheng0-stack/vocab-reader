@@ -618,3 +618,67 @@ class _ModuleHomeScreenSkeletonState extends State<ModuleHomeScreenSkeleton>
     );
   }
 }
+
+// ---------------------------------------------------------------------------
+// ModuleListScreen
+// ---------------------------------------------------------------------------
+
+class ModuleListScreenSkeleton extends StatefulWidget {
+  const ModuleListScreenSkeleton({super.key});
+
+  @override
+  State<ModuleListScreenSkeleton> createState() => _ModuleListScreenSkeletonState();
+}
+
+class _ModuleListScreenSkeletonState extends State<ModuleListScreenSkeleton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(duration: const Duration(milliseconds: 1500), vsync: this)
+      ..repeat();
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final anim = _ctrl;
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: List.generate(3, (i) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: isDark ? Colors.grey[850] : Colors.grey[100],
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(children: [
+            _ShimmerBar(animation: anim, width: 32, height: 32, borderRadius: 8, isDark: isDark),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ShimmerBar(animation: anim, width: 120, height: 16, borderRadius: 4, isDark: isDark),
+                  const SizedBox(height: 4),
+                  _ShimmerBar(animation: anim, width: 100, height: 13, borderRadius: 4, isDark: isDark),
+                ],
+              ),
+            ),
+            _ShimmerBar(animation: anim, width: 50, height: 24, borderRadius: 12, isDark: isDark),
+          ]),
+        ),
+      )),
+    );
+  }
+}
